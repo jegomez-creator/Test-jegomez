@@ -53,6 +53,23 @@ const Game = {
       p.classList.toggle('hidden');
     };
 
+    document.getElementById('btn-multiplayer').onclick = () => {
+      const name   = (document.getElementById('input-name').value.trim() || 'Rodrigo').slice(0, 16);
+      const room   = (document.getElementById('input-room').value.trim() || 'sala1').slice(0, 12);
+      const status = document.getElementById('mp-status');
+      status.textContent = 'Conectando...';
+
+      const serverUrl = window.location.origin;
+      MP.connect(serverUrl, room, name, (ok, data) => {
+        if (!ok) {
+          status.textContent = data && data.reason === 'full' ? 'Sala llena (máx 4)' : 'Sin servidor — modo online no disponible';
+          return;
+        }
+        status.textContent = `Sala: ${room} · ID: ${MP.playerId.slice(0,6)}`;
+        this.startGame();
+      });
+    };
+
     window.addEventListener('keydown', e => {
       if (e.code === 'Escape' && this.state === 'playing') this.pause();
       else if (e.code === 'Escape' && this.state === 'paused') this.resume();
@@ -239,10 +256,28 @@ const Game = {
     }
 
     this.bullets    = this.bullets.filter(b => !b.dead);
-    this.enemies    = this.enemies.filter(e => !e.dead || true); // keep for fade
+    this.enemies    = this.enemies.filter(e => !e.dead || true);
     this.particles  = this.particles.filter(p => !p.dead);
 
     for (const p of this.particles) p.update(dt);
+
+    // Multiplayer sync
+    if (MP.enabled) {
+      MP.sendPlayerUpdate(this.player);
+      MP.updateRemoteBullets(dt, this.map);
+
+      // Remote bullets hit enemies
+      for (const b of MP.remoteBullets) {
+        for (const e of this.enemies) {
+          if (e.dead) continue;
+          if (Utils.dist(b, e) < e.radius + b.radius) {
+            e.takeDamage(b.damage, this.particles);
+            b.dead = true;
+            break;
+          }
+        }
+      }
+    }
 
     this._updateEnemyCount();
 
@@ -260,10 +295,11 @@ const Game = {
     // Check wave complete
     const aliveEnemies = this.enemies.filter(e => !e.dead).length;
     if (!this.waveSpawning && aliveEnemies === 0 && this.spawnQueue.length === 0) {
-      // Drop health pack
       this.player.hp     = Math.min(this.player.maxHp, this.player.hp + 30);
       this.player.armor  = Math.min(this.player.maxArmor, this.player.armor + 25);
       this.player._updateHUD();
+
+      if (MP.enabled) MP.sendWaveComplete(this.wave);
 
       this.wave++;
       setTimeout(() => this._startWave(), 2000);
@@ -271,6 +307,7 @@ const Game = {
 
     // Game over
     if (this.player.dead) {
+      if (MP.enabled) MP.sendDeath();
       document.getElementById('final-score').textContent = this.player.score;
       document.getElementById('final-wave').textContent  = this.wave;
       document.getElementById('final-kills').textContent = this.player.kills;
@@ -289,6 +326,11 @@ const Game = {
 
     for (const b of this.bullets)   b.draw(ctx, this.camX, this.camY);
 
+    if (MP.enabled) {
+      MP.drawRemoteBullets(ctx, this.camX, this.camY);
+      MP.drawRemotePlayers(ctx, this.camX, this.camY);
+    }
+
     for (const e of this.enemies) {
       if (!e.dead) e.draw(ctx, this.camX, this.camY);
     }
@@ -296,7 +338,10 @@ const Game = {
     this.player.draw(ctx, this.camX, this.camY);
 
     // Minimap
-    const allEntities = [this.player, ...this.enemies];
+    const remoteAsEntities = MP.enabled
+      ? Object.values(MP.remotePlayers).map(p => ({ ...p, isPlayer: true }))
+      : [];
+    const allEntities = [this.player, ...this.enemies, ...remoteAsEntities];
     this.map.drawMinimap(this.mCtx, 0, 0, 140, 140, allEntities);
   }
 };

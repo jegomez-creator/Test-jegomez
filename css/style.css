@@ -333,3 +333,36 @@ body {
   background: rgba(230,126,34,0.6);
   color: #fff;
 }
+
+/* ── Multiplayer join panel ──────────────────────── */
+#mp-join-panel {
+  display: flex; flex-direction: column; gap: 8px;
+  align-items: center; width: 260px;
+}
+
+.mp-field {
+  display: flex; flex-direction: column; gap: 3px; width: 100%;
+}
+
+.mp-field label {
+  font-size: 9px; color: #888; letter-spacing: 2px;
+}
+
+.mp-field input {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid #444;
+  color: #fff;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  outline: none;
+  width: 100%;
+}
+
+.mp-field input:focus { border-color: #e74c3c; }
+
+#mp-status {
+  font-size: 11px; color: #3498db; min-height: 16px;
+  letter-spacing: 1px; text-align: center;
+}

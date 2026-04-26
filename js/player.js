@@ -108,15 +108,12 @@ class Player {
 
     for (let i = 0; i < pellets; i++) {
       const spread = (Math.random() - 0.5) * w.spread * 2;
-      bullets.push(new Bullet(
-        this.x + Math.cos(this.angle) * (this.radius + 4),
-        this.y + Math.sin(this.angle) * (this.radius + 4),
-        this.angle + spread,
-        w.speed,
-        w.damage,
-        true,
-        w.range
-      ));
+      const bx = this.x + Math.cos(this.angle) * (this.radius + 4);
+      const by = this.y + Math.sin(this.angle) * (this.radius + 4);
+      const ba = this.angle + spread;
+      const bullet = new Bullet(bx, by, ba, w.speed, w.damage, true, w.range);
+      bullets.push(bullet);
+      if (typeof MP !== 'undefined') MP.sendBullet(bullet);
     }
 
     w.ammo--;
