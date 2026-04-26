@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tactical Shooter - Rodrigo vs Uber</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="hud">
+      <div id="hud-left">
+        <div id="health-container">
+          <span class="hud-label">SALUD</span>
+          <div id="health-bar-bg"><div id="health-bar"></div></div>
+          <span id="health-text">100</span>
+        </div>
+        <div id="armor-container">
+          <span class="hud-label">ARMADURA</span>
+          <div id="armor-bar-bg"><div id="armor-bar"></div></div>
+        </div>
+      </div>
+      <div id="hud-center">
+        <div id="score-display">PUNTOS: <span id="score">0</span></div>
+        <div id="wave-display">OLA: <span id="wave">1</span></div>
+        <div id="enemies-display">ENEMIGOS: <span id="enemies-left">0</span></div>
+      </div>
+      <div id="hud-right">
+        <div id="weapon-display">
+          <span id="weapon-name">PISTOLA</span>
+          <div id="ammo-display">
+            <span id="ammo-current">12</span>/<span id="ammo-reserve">60</span>
+          </div>
+        </div>
+        <div id="reload-indicator" class="hidden">RECARGANDO...</div>
+      </div>
+    </div>
+
+    <canvas id="minimap"></canvas>
+
+    <div id="crosshair"></div>
+
+    <!-- Screens -->
+    <div id="menu-screen" class="screen active">
+      <h1 class="game-title">TACTICAL SHOOTER</h1>
+      <h2 class="game-subtitle">RODRIGO vs UBER</h2>
+      <div class="menu-buttons">
+        <button class="menu-btn" id="btn-start">INICIAR JUEGO</button>
+        <button class="menu-btn" id="btn-controls">CONTROLES</button>
+      </div>
+      <div id="controls-panel" class="hidden">
+        <p><kbd>W A S D</kbd> — Mover</p>
+        <p><kbd>Ratón</kbd> — Apuntar</p>
+        <p><kbd>Click Izq</kbd> — Disparar</p>
+        <p><kbd>R</kbd> — Recargar</p>
+        <p><kbd>1 2 3</kbd> — Cambiar arma</p>
+        <p><kbd>Shift</kbd> — Correr</p>
+        <p><kbd>E</kbd> — Interactuar</p>
+      </div>
+    </div>
+
+    <div id="gameover-screen" class="screen">
+      <h1 class="game-title">MISIÓN FALLIDA</h1>
+      <div id="final-stats">
+        <p>Puntuación final: <span id="final-score">0</span></p>
+        <p>Ola alcanzada: <span id="final-wave">1</span></p>
+        <p>Enemigos eliminados: <span id="final-kills">0</span></p>
+      </div>
+      <div class="menu-buttons">
+        <button class="menu-btn" id="btn-restart">REINTENTAR</button>
+        <button class="menu-btn" id="btn-menu">MENÚ</button>
+      </div>
+    </div>
+
+    <div id="wave-banner" class="hidden">
+      <span id="wave-text">OLA 1</span>
+    </div>
+
+    <div id="paused-screen" class="screen">
+      <h1>PAUSADO</h1>
+      <div class="menu-buttons">
+        <button class="menu-btn" id="btn-resume">CONTINUAR</button>
+        <button class="menu-btn" id="btn-menu2">MENÚ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/bullet.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/enemy.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
