@@ -167,6 +167,12 @@ const Game = {
   _updateEnemyCount() {
     const alive = this.enemies.filter(e => !e.dead).length + this.spawnQueue.length;
     document.getElementById('enemies-left').textContent = alive;
+    // Update active weapon button on mobile
+    const wMap = { pistol: 'btn-w1', shotgun: 'btn-w2', rifle: 'btn-w3' };
+    for (const [w, id] of Object.entries(wMap)) {
+      const btn = document.getElementById(id);
+      if (btn) btn.classList.toggle('active-weapon', this.player && this.player.currentWeapon === w);
+    }
   },
 
   flashDamage() {

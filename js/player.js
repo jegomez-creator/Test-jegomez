@@ -46,26 +46,33 @@ class Player {
 
     this.invincibleTimer = Math.max(0, this.invincibleTimer - dt);
 
-    // Movement
-    let mx = 0, my = 0;
-    if (Input.isDown('KeyW') || Input.isDown('ArrowUp'))    my -= 1;
-    if (Input.isDown('KeyS') || Input.isDown('ArrowDown'))  my += 1;
-    if (Input.isDown('KeyA') || Input.isDown('ArrowLeft'))  mx -= 1;
-    if (Input.isDown('KeyD') || Input.isDown('ArrowRight')) mx += 1;
+    // Movement (joystick or keyboard)
+    let mx = Input.joystick.active ? Input.joystick.dx : 0;
+    let my = Input.joystick.active ? Input.joystick.dy : 0;
+    if (!Input.joystick.active) {
+      if (Input.isDown('KeyW') || Input.isDown('ArrowUp'))    my -= 1;
+      if (Input.isDown('KeyS') || Input.isDown('ArrowDown'))  my += 1;
+      if (Input.isDown('KeyA') || Input.isDown('ArrowLeft'))  mx -= 1;
+      if (Input.isDown('KeyD') || Input.isDown('ArrowRight')) mx += 1;
+    }
 
     const sprinting = Input.isDown('ShiftLeft') && (mx !== 0 || my !== 0);
     const spd = this.speed * (sprinting ? this.sprintMulti : 1);
 
-    if (mx !== 0 || my !== 0) {
-      const len = Math.sqrt(mx * mx + my * my);
-      mx /= len; my /= len;
-    }
+    const mLen = Math.sqrt(mx * mx + my * my);
+    if (mLen > 1) { mx /= mLen; my /= mLen; }
 
     this._move(mx * spd * dt, 0, map);
     this._move(0, my * spd * dt, map);
 
-    // Aim
-    this.angle = Utils.angle(this, { x: Input.mouse.x + Game.camX, y: Input.mouse.y + Game.camY });
+    // Aim: canvas touch takes priority, otherwise joystick direction, then mouse
+    if (Input.touch.aimTouchId !== null) {
+      this.angle = Utils.angle(this, { x: Input.mouse.x + Game.camX, y: Input.mouse.y + Game.camY });
+    } else if (Input.joystick.active && (mx !== 0 || my !== 0)) {
+      this.angle = Math.atan2(my, mx);
+    } else {
+      this.angle = Utils.angle(this, { x: Input.mouse.x + Game.camX, y: Input.mouse.y + Game.camY });
+    }
 
     // Weapon switch
     if (Input.wasPressed('Digit1')) this.switchWeapon('pistol');
